@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Engine Room</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F6F7F8; --surface:#FFFFFF; --fg:#18243A; --muted:#5D6878; --line:#DCDFE4;
+  --navy:#1B3A5E; --accent:#00796B; --accent-soft:#E0F2F1; --a:#2869A0; --b:#B8430F; --good:#1E7A45; --good-soft:#E4F3EA; --warn:#A6620C; --warn-soft:#FBF0DD; --dot:#B9C2CD;
+  --font-body:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161D; --surface:#1A212B; --fg:#E3E7EC; --muted:#9AA5B3; --line:#2C3644;
+  --navy:#9DBDE0; --accent:#4DB6AC; --accent-soft:#132E2B; --a:#7FB2E5; --b:#F08A55; --good:#6CCB92; --good-soft:#15291F; --warn:#F0B25C; --warn-soft:#2E2414; --dot:#4A5666; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161D; --surface:#1A212B; --fg:#E3E7EC; --muted:#9AA5B3; --line:#2C3644;
+  --navy:#9DBDE0; --accent:#4DB6AC; --accent-soft:#132E2B; --a:#7FB2E5; --b:#F08A55; --good:#6CCB92; --good-soft:#15291F; --warn:#F0B25C; --warn-soft:#2E2414; --dot:#4A5666; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15.5px;line-height:1.55;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:28px 64px}
+header.top{display:grid;gap:6px;padding-block:8px 18px;border-bottom:2px solid var(--accent)}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0;color:var(--navy);text-wrap:balance}
+.lede{color:var(--muted);max-width:72ch;margin:0}
+nav.idx{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px 18px;padding-block:10px;border-bottom:1px solid var(--line)}
+nav.idx a{color:var(--navy);text-decoration:none;font-weight:500;font-size:14px}
+nav.idx a:hover,nav.idx a:focus-visible{color:var(--accent);text-decoration:underline}
+section{padding-block:26px 4px}
+h2{font-size:22px;margin:0 0 4px;color:var(--navy);text-wrap:balance}
+h2 .tag{font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--accent);margin-right:10px;vertical-align:2px}
+h3{font-size:16px;margin:0}
+.intro{color:var(--muted);max-width:76ch;margin:0 0 14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+@media (max-width:780px){.duo{grid-template-columns:minmax(0,1fr)}}
+.duo>*,.stack>*{min-width:0}
+.stack{display:grid;gap:12px;align-content:start}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+label{display:grid;gap:3px;font-size:13px;color:var(--muted)}
+input[type=number],select{font-family:var(--font-mono);font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rangerow{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:10px;align-items:center}
+.rangerow output{font-family:var(--font-mono);text-align:right;color:var(--fg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:14px;font-weight:600;border-radius:6px;padding:7px 12px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--surface)}
+button.ghost{background:transparent;color:var(--accent)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:14.5px;padding:12px 14px;border-radius:6px;background:var(--accent-soft);margin:0}
+.kv dt{margin:0}.kv dd{margin:0;font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right;font-weight:500}
+.kv dd.big{font-size:18px;color:var(--accent);font-weight:600}
+.verdict{font-size:14.5px;margin:0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0}
+.note{font-size:14px;margin:0;padding:10px 12px;border-left:3px solid var(--warn);background:var(--warn-soft);border-radius:0 6px 6px 0}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+svg,canvas{display:block;width:100%;height:auto;max-width:100%}
+canvas{border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+svg text{fill:var(--muted);font-family:var(--font-mono);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.hi{color:var(--accent);font-weight:600}
+.flaws{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.flaw{display:grid;gap:8px;align-content:start}
+.flaw .disc{font-family:var(--font-mono);font-size:12px;color:var(--accent);letter-spacing:.03em}
+.flaw p{margin:0;font-size:14.5px}
+details{border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+details p{margin-top:6px!important}
+footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+textarea{width:100%;font-family:var(--font-mono);font-size:13px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);resize:vertical;tab-size:2}
+textarea:focus-visible,input[type=number]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[type=number]{font-family:var(--font-mono);font-size:14px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%;min-width:0}
+ul.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;font-size:14px;align-items:start}
+ul.checks li b.ok{color:var(--good)} ul.checks li b.bad{color:var(--b)} ul.checks li b.warn{color:var(--warn)} ul.checks li b.info{color:var(--dot)}
+.bar{height:16px;border-radius:3px;background:var(--accent);min-width:2px}
+.barrow{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:13.5px}
+.barrow span:last-child{font-family:var(--font-mono);text-align:right}
+.stackbar{display:flex;height:22px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.stackbar div{height:100%}
+@media (max-width:560px){.barrow{grid-template-columns:110px minmax(0,1fr) 70px}}
+td.l{text-align:left;white-space:normal}
+.tbl input[type=number]{width:72px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;align-self:end}
+.ok-t{color:var(--good)!important} .bad-t{color:var(--b)!important} .warn-t{color:var(--warn)!important}
+p.note:empty{display:none}
+th.l{text-align:left}
+</style>
+</head><body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Unit 4 &middot; AI &amp; Machine Learning in Warfare &middot; Lecture 19</div>
+  <h1>Engine Room</h1>
+  <p class="lede">Five bench tools for running an agent on free and local models: check a launch script, size a local model, plan a day on a free tier, design a fallback pool, and read the receipt &mdash; with the true cost of &ldquo;free&rdquo;.</p>
+</header>
+<nav class="idx" aria-label="Tools"><a href="#t1">1 Launch check</a><a href="#t2">2 Will it fit?</a><a href="#t3">3 Daily budget</a><a href="#t4">4 Fallback pool</a><a href="#t5">5 Receipt &amp; cost</a></nav>
+
+<section id="t1"><h2><span class="tag">TOOL 1</span>Launch-script check</h2>
+<p class="intro">Paste the lines that point an agent at a new engine: an address, a credential and the model for each seat. The checker looks for the mistakes that leak keys, fall back to paid accounts or let paid models slip in. Variable names follow one terminal agent&rsquo;s documentation; other agents use different names.</p>
+<div class="duo">
+ <div class="stack panel">
+  <label>Launch script<textarea id="k-text" rows="11" spellcheck="false"></textarea></label>
+  <div class="btns"><button class="ghost" id="k-risky">Load risky script</button><button class="ghost" id="k-cloud">Load cloud script</button><button class="ghost" id="k-safe">Load safe script</button></div>
+ </div>
+ <div class="stack panel"><h3>Findings</h3><ul class="checks" id="k-out" aria-live="polite"></ul><p class="verdict" id="k-verdict"></p><p class="note">Seat names in the agent&rsquo;s menu stay the same whatever you map to them. Only the provider&rsquo;s or router&rsquo;s log shows which model answered.</p></div>
+</div></section>
+
+<section id="t2"><h2><span class="tag">TOOL 2</span>Will it fit, and how fast?</h2>
+<p class="intro">Memory &asymp; weights + key&ndash;value cache + overhead. Weights = <i>P</i>&times;<i>b</i>/8 bytes; cache = 2&times;<i>L</i>&times;<i>H</i><sub>kv</sub>&times;<i>d</i>&times;<i>s</i>&times;<i>T</i> bytes. Generation reads all the weights once per token, so speed &le; bandwidth &divide; weights. Whatever does not fit on the graphics card spills to slower system memory. Read <i>L</i>, <i>H</i><sub>kv</sub> and <i>d</i> from the model card; hybrid or sliding-window attention needs less cache than this formula gives.</p>
+<div class="duo">
+ <div class="stack panel">
+  <label>Parameters (billions) <div class="rangerow"><input type="range" id="f-p" min="1" max="72" step="0.5" value="9"><output id="f-po"></output></div></label>
+  <label>Bits per weight <select id="f-b"><option value="16">16 (full)</option><option value="8">8</option><option value="4.5" selected>&asymp;4.5 (4-bit quantised)</option><option value="3.5">&asymp;3.5</option></select></label>
+  <div class="grid3"><label>Layers <i>L</i><input type="number" id="f-l" value="36" min="1"></label><label>KV heads<input type="number" id="f-h" value="8" min="1"></label><label>Head size <i>d</i><input type="number" id="f-d" value="128" min="16"></label></div>
+  <label>Context (tokens) <select id="f-t"><option value="8192">8K</option><option value="16384">16K</option><option value="32768">32K</option><option value="65536" selected>64K</option><option value="131072">128K</option></select></label>
+  <label>KV cache precision <select id="f-s"><option value="2" selected>16-bit</option><option value="1">8-bit</option></select></label>
+  <div class="grid3"><label>GPU memory (GB)<input type="number" id="f-v" value="12" min="0" step="1"></label><label>GPU GB/s<input type="number" id="f-gb" value="360" min="1"></label><label>System GB/s<input type="number" id="f-rb" value="89.6" min="1" step="0.1"></label></div>
+  <label>Tokens generated per agent task <div class="rangerow"><input type="range" id="f-k" min="1000" max="60000" step="1000" value="16000"><output id="f-ko"></output></div></label>
+ </div>
+ <div class="stack panel"><div class="stackbar" id="f-sb" aria-hidden="true"></div><div class="legend"><span><i class="sw" style="background:var(--accent)"></i>weights</span><span><i class="sw" style="background:var(--dot)"></i>KV cache</span><span><i class="sw" style="background:var(--warn)"></i>overhead 1 GB</span><span><i class="sw" style="background:var(--line)"></i>free</span></div><dl class="kv" id="f-kv"></dl><p class="verdict" id="f-verdict"></p></div>
+</div></section>
+
+<section id="t3"><h2><span class="tag">TOOL 3</span>A day on a free tier</h2>
+<p class="intro">One instruction to an agent causes many API requests: reading files, planning, writing, testing, fixing. Daily caps therefore run out after a few tasks, and a 429 &ldquo;Too Many Requests&rdquo; reply stops the agent mid-task. Backoff rides out a per-minute limit, never a daily cap.</p>
+<div class="duo">
+ <div class="stack panel">
+  <div class="grid3"><label>Requests / minute<input type="number" id="b-rpm" value="20" min="1"></label><label>Requests / day<input type="number" id="b-rpd" value="50" min="1"></label><label>Requests / task<input type="number" id="b-rpt" value="15" min="1"></label></div>
+  <div class="grid3"><label>Users<input type="number" id="b-u" value="1" min="1"></label><label>Tasks / user / day<input type="number" id="b-t" value="4" min="1"></label><label>Retries (1, 2, 4 &hellip; s)<input type="number" id="b-r" value="5" min="0" max="12"></label></div>
+  <div class="btns"><button class="ghost" id="b-new">New account (50 / day)</button><button class="ghost" id="b-cred">After credit purchase (1,000 / day)</button></div>
+ </div>
+ <div class="stack panel"><div class="stack" id="b-bars"></div><dl class="kv" id="b-kv"></dl><p class="verdict" id="b-verdict"></p></div>
+</div></section>
+
+<section id="t4"><h2><span class="tag">TOOL 4</span>Fallback pool</h2>
+<p class="intro">A router sends each request to the first provider that is up and has allowance left, in the order below. Capacities add; availability is 1 &minus; &prod;(1 &minus; <i>a</i><sub><i>i</i></sub>) if failures are independent. Quality is a pool property too: it is the average of the engines that actually serve the work.</p>
+<div class="stack panel">
+ <div class="tbl"><table><thead><tr><th>Use</th><th class="l">Provider</th><th>Cap / day</th><th>Usable %</th><th>Passes % of test tasks</th></tr></thead><tbody id="p-tb"></tbody></table></div>
+ <div class="grid3"><label>Requests needed / day<input type="number" id="p-dem" value="300" min="1"></label><label>Requests / task<input type="number" id="p-rpt" value="15" min="1"></label><label class="chk"><input type="checkbox" id="p-corr"> A and B host the same upstream model (fail together)</label></div>
+</div>
+<div class="duo" style="margin-top:12px">
+ <div class="stack panel"><dl class="kv" id="p-kv"></dl></div>
+ <div class="stack panel"><div class="stack" id="p-bars"></div><p class="verdict" id="p-verdict"></p><div class="btns"><button class="ghost" id="p-sim">Simulate 10,000 moments</button></div><p class="note" id="p-simout"></p></div>
+</div></section>
+
+<section id="t5"><h2><span class="tag">TOOL 5</span>Receipt and true cost</h2>
+<p class="intro">An agent&rsquo;s cost screen may price tokens at its own reference rates, whatever the provider charged. The provider&rsquo;s activity log is the receipt. Below that, a year of each option: the money is often close, and the real differences are privacy, offline use, speed and quality.</p>
+<div class="duo">
+ <div class="stack panel">
+  <h3>The agent&rsquo;s estimate</h3>
+  <div class="grid3"><label>Input tokens (M)<input type="number" id="r-in" value="1.2" step="0.1" min="0"></label><label>Output tokens (M)<input type="number" id="r-out" value="0.06" step="0.01" min="0"></label><label>Ref. USD / M input<input type="number" id="r-pi" value="3" step="0.5" min="0"></label></div>
+  <label>Reference USD / M output<input type="number" id="r-po" value="15" step="0.5" min="0"></label>
+  <label>Provider log (model, input, output, USD/M in, USD/M out)<textarea id="r-log" rows="5" spellcheck="false"></textarea></label>
+  <div class="btns"><button class="ghost" id="r-free">All-free log</button><button class="ghost" id="r-paid">Log with a paid request</button></div>
+ </div>
+ <div class="stack panel"><dl class="kv" id="r-kv"></dl><ul class="checks" id="r-flags"></ul></div>
+</div>
+<div class="duo" style="margin-top:12px">
+ <div class="stack panel">
+  <h3>One user, one year</h3>
+  <div class="grid3"><label>Subscription USD / month<input type="number" id="c-sub" value="20" min="0"></label><label>GPU price USD<input type="number" id="c-gpu" value="600" min="0" step="50"></label><label>Written off over (years)<input type="number" id="c-yr" value="3" min="1"></label></div>
+  <div class="grid3"><label>Extra watts<input type="number" id="c-w" value="250" min="0" step="10"></label><label>Hours / day<input type="number" id="c-h" value="3" min="0" step="0.5"></label><label>Days / year<input type="number" id="c-d" value="365" min="1"></label></div>
+  <label>Electricity USD / kWh<input type="number" id="c-kwh" value="0.15" min="0" step="0.01"></label>
+ </div>
+ <div class="stack panel"><div class="stack" id="c-bars"></div><dl class="kv" id="c-kv"></dl><p class="verdict" id="c-verdict"></p></div>
+</div></section>
+
+<footer>AK DHAMIJA, Researcher &amp; Instructor, AI &amp; Machine Learning &middot; Unit 4: Simulation Strategies in Warfare &middot; Lecture 19</footer>
+</div>
+<script type="application/json" id="data">{"risky": "# start-agent.sh  (kept in the team's shared repository)\nexport ANTHROPIC_BASE_URL=\"http://203.0.113.7:4000\"\nexport ANTHROPIC_AUTH_TOKEN=\"sk-live-9f3a7c21d4e5b6a8c0d1\"\nexport ANTHROPIC_API_KEY=\"$PAID_KEY\"\nexport ANTHROPIC_DEFAULT_SONNET_MODEL=\"auto\"\nclaude", "safe": "# start-agent.sh  (key kept outside the repository)\nexport ANTHROPIC_BASE_URL=\"http://127.0.0.1:4000\"\nexport ANTHROPIC_AUTH_TOKEN=\"$(cat ~/.keys/router.key)\"\nexport ANTHROPIC_API_KEY=\"\"\nexport ANTHROPIC_DEFAULT_OPUS_MODEL=\"pool-hard\"\nexport ANTHROPIC_DEFAULT_SONNET_MODEL=\"pool-default\"\nexport ANTHROPIC_DEFAULT_HAIKU_MODEL=\"pool-fast\"\nclaude", "cloud": "# direct to an aggregator's free models\nexport ANTHROPIC_BASE_URL=\"https://aggregator.example/api\"\nexport ANTHROPIC_AUTH_TOKEN=\"$(cat ~/.keys/aggregator.key)\"\nexport ANTHROPIC_API_KEY=\"\"\nexport ANTHROPIC_DEFAULT_OPUS_MODEL=\"vendor-a/coder-large:free\"\nexport ANTHROPIC_DEFAULT_SONNET_MODEL=\"vendor-b/general-mid\"\nexport ANTHROPIC_DEFAULT_HAIKU_MODEL=\"vendor-c/fast-small:free\"\nclaude", "logfree": "vendor-a/coder-large:free, 640000, 31000, 0, 0\nvendor-c/fast-small:free, 410000, 18000, 0, 0\nvendor-b/general-mid:free, 150000, 11000, 0, 0", "logpaid": "vendor-a/coder-large:free, 640000, 31000, 0, 0\nvendor-c/fast-small:free, 410000, 18000, 0, 0\nvendor-b/general-mid:free, 150000, 11000, 0, 0\nvendor-d/router-auto-pick, 40000, 3000, 0.50, 1.50"}</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id); const D=JSON.parse($('data').textContent);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const f1=x=>x.toFixed(1), f2=x=>x.toFixed(2), fmt=n=>Math.round(n).toLocaleString('en-GB');
+const li=(c,m)=>`<li><b class="${c}">${c==='ok'?'✓':c==='bad'?'✗':c==='warn'?'!':'i'}</b><span>${m}</span></li>`;
+// ---------- Tool 1
+function vars(t){const V={};t.split('\n').forEach(l=>{const m=l.match(/^\s*(?:export\s+)?([A-Z_][A-Z0-9_]*)=(.*)$/);if(m){V[m[1]]=m[2].trim().replace(/^["']|["']$/g,'');}});return V;}
+function check(){
+  const t=$('k-text').value, V=vars(t), out=[];
+  const url=V.ANTHROPIC_BASE_URL, local=url&&/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i.test(url);
+  if(!url) out.push(['bad','No base URL: the agent will call its vendor&rsquo;s default service, not the engine you intended.']);
+  else if(/^http:\/\//i.test(url)&&!local) out.push(['warn',`Plain HTTP to a remote address (${esc(url)}): the key and every prompt cross the network unencrypted. Use HTTPS, or run the router on this machine at 127.0.0.1.`]);
+  else out.push(['ok',`Base URL ${esc(url)}${local?' — a server on this machine':' over HTTPS'}.`]);
+  for(const k of ['ANTHROPIC_AUTH_TOKEN','ANTHROPIC_API_KEY']){
+    const v=V[k]; if(v&&!/^\$/.test(v)&&v.length>=16) out.push(['bad',`${k} holds a literal secret. Anyone who sees this file or its history holds the key: load it from a protected file, then revoke and replace this one.`]);
+  }
+  if(V.ANTHROPIC_API_KEY===undefined) out.push(['warn','ANTHROPIC_API_KEY is not cleared: if a paid key is set elsewhere, the agent may use it instead of your route. Set it to "".']);
+  else if(V.ANTHROPIC_API_KEY!=='') out.push(['bad','ANTHROPIC_API_KEY is set: a paid key here can be used instead of the free route. Set it to "".']);
+  else out.push(['ok','Paid-key variable cleared: no silent paid fallback.']);
+  if(!V.ANTHROPIC_AUTH_TOKEN&&url&&!local) out.push(['warn','No credential for the remote address.']);
+  const seats=['OPUS','SONNET','HAIKU']; let mapped=0;
+  seats.forEach(s=>{const v=V['ANTHROPIC_DEFAULT_'+s+'_MODEL'];
+    if(v===undefined){out.push(['info',`${s[0]+s.slice(1).toLowerCase()} seat not mapped: choosing it will ask the engine for a model name it may not have.`]);return;}
+    mapped++;
+    if(/(^|[\/:-])auto($|[\/:-])/i.test(v)) out.push(['warn',`${s[0]+s.slice(1).toLowerCase()} seat uses an automatic choice (“${esc(v)}”): the provider may route it to a paid model.`]);
+    else if(url&&!local&&!/:free$/.test(v)) out.push(['warn',`${s[0]+s.slice(1).toLowerCase()} seat model “${esc(v)}” is not marked free: check its price before use.`]);
+  });
+  if(mapped===3&&!out.some(o=>o[0]!=='ok')) out.push(['ok','All three seats mapped.']);
+  if(/repositor/i.test(t)&&out.some(o=>o[0]==='bad'&&/literal secret/.test(o[1]))) out.push(['bad','The file is in a shared repository: deleting the line later does not remove the key from the history.']);
+  $('k-out').innerHTML=out.map(([c,m])=>li(c,m)).join('');
+  const nb=out.filter(o=>o[0]==='bad').length,nw=out.filter(o=>o[0]==='warn').length,ni=out.filter(o=>o[0]==='info').length;
+  $('k-verdict').textContent=nb?`${nb} error(s), ${nw} warning(s), ${ni} note(s): fix the errors before anyone runs this.`:nw?`No errors; ${nw} warning(s) to resolve before relying on it.`:ni?`No errors or warnings; ${ni} note(s).`:'Clean: then send one test request per seat and read the provider’s log.';
+}
+$('k-text').value=D.risky; $('k-text').addEventListener('input',check);
+$('k-risky').onclick=()=>{$('k-text').value=D.risky;check();}; $('k-safe').onclick=()=>{$('k-text').value=D.safe;check();}; $('k-cloud').onclick=()=>{$('k-text').value=D.cloud;check();};
+check();
+// ---------- Tool 2
+function fit(){
+  const P=+$('f-p').value, bits=+$('f-b').value, L=+$('f-l').value, H=+$('f-h').value, d=+$('f-d').value, T=+$('f-t').value, s=+$('f-s').value;
+  const V=+$('f-v').value, gb=+$('f-gb').value, rb=+$('f-rb').value, K=+$('f-k').value;
+  $('f-po').textContent=P+' B'; $('f-ko').textContent=fmt(K);
+  const W=P*bits/8, kvTok=2*L*H*d*s, KV=kvTok*T/1e9, O=1, tot=W+KV+O;
+  const spill=Math.max(0,Math.min(W,tot-V)), onGpu=W-spill, fits=tot<=V;
+  const tps=fits?gb/W:1/(onGpu/gb+spill/rb), cpu=rb/W, mins=K/tps/60;
+  const mx=Math.max(tot,V);
+  $('f-sb').innerHTML=`<div style="width:${100*W/mx}%;background:var(--accent)"></div><div style="width:${100*KV/mx}%;background:var(--dot)"></div><div style="width:${100*O/mx}%;background:var(--warn)"></div><div style="width:${100*Math.max(0,V-tot)/mx}%;background:var(--line)"></div>`;
+  $('f-kv').innerHTML=`<dt>Weights</dt><dd>${f2(W)} GB</dd><dt>KV cache (${fmt(kvTok)} bytes per token)</dt><dd>${f2(KV)} GB</dd><dt>Total needed / GPU memory</dt><dd class="big ${fits?'ok-t':'bad-t'}">${f2(tot)} / ${V} GB</dd>`+
+   (fits?'':`<dt>Weights spilled to system memory</dt><dd>${f2(spill)} GB</dd>`)+
+   `<dt>Generation speed, upper bound</dt><dd class="big">${f1(tps)} tokens/s</dd><dt>CPU only, upper bound</dt><dd>${f1(cpu)} tokens/s</dd><dt>Agent task of ${fmt(K)} tokens</dt><dd>${f1(mins)} min of generation</dd>`;
+  $('f-verdict').textContent=fits?`Fits with ${f2(V-tot)} GB to spare${V-tot<0.5?' — too tight in practice: the display and driver also use card memory':''}.`:spill>=W?'Does not fit even with all weights in system memory: shorten the context or choose a smaller model.':`Does not fit: ${f2(spill)} GB of weights spill to system memory and speed falls from ${f1(gb/W)} to ${f1(tps)} tokens/s. Try 8-bit KV or a shorter context.`;
+}
+['f-p','f-b','f-l','f-h','f-d','f-t','f-s','f-v','f-gb','f-rb','f-k'].forEach(id=>$(id).addEventListener('input',fit)); fit();
+// ---------- Tool 3
+function budget(){
+  const rpm=+$('b-rpm').value, rpd=+$('b-rpd').value, rpt=+$('b-rpt').value, u=+$('b-u').value, t=+$('b-t').value, r=+$('b-r').value;
+  const need=u*t*rpt, can=Math.floor(rpd/rpt), want=u*t, mins=rpt/rpm*60, wait=Math.pow(2,r)-1;
+  const mx=Math.max(need,rpd);
+  $('b-bars').innerHTML=[['Needed per day',need,'var(--b)'],['Daily cap',rpd,'var(--accent)']].map(([l,x,c])=>`<div class="barrow"><span>${l}</span><div><div class="bar" style="width:${(100*x/mx).toFixed(1)}%;background:${c}"></div></div><span>${fmt(x)}</span></div>`).join('');
+  $('b-kv').innerHTML=`<dt>Complete tasks the cap allows</dt><dd class="big ${can>=want?'ok-t':'bad-t'}">${can} of ${want} wanted</dd><dt>Share of the cap used</dt><dd>${f1(100*Math.min(need,rpd)/rpd)}%${need>rpd?' — cap exceeded':''}</dd><dt>Minimum time per task (per-minute limit)</dt><dd>${f1(mins)} s</dd><dt>Total backoff wait for ${r} retries</dt><dd>${fmt(wait)} s</dd>`;
+  $('b-verdict').textContent=can>=want?`Enough for ${want} tasks a day, with ${fmt(rpd-need)} requests spare.`:`Only ${can} of ${want} tasks fit. The ${can+1}th task hits HTTP 429 part-way through. Backoff will not help: this is a daily cap. Add a second engine, cut requests per task, or buy the higher limit.`;
+}
+['b-rpm','b-rpd','b-rpt','b-u','b-t','b-r'].forEach(id=>$(id).addEventListener('input',budget));
+$('b-new').onclick=()=>{$('b-rpd').value=50;budget();}; $('b-cred').onclick=()=>{$('b-rpd').value=1000;budget();};
+budget();
+// ---------- Tool 4
+const PROV=[['A · free cloud provider',1,200,90,75],['B · aggregator free model',1,50,80,55],['C · second aggregator',1,100,70,60],['D · local engine (no cap)',0,0,99,50]];
+$('p-tb').innerHTML=PROV.map((p,i)=>`<tr><td><input type="checkbox" id="p-on${i}" ${p[1]?'checked':''} aria-label="Use ${p[0]}"></td><td class="l">${p[0]}</td><td>${i===3?'<span class="mono">no cap</span>':`<input type="number" id="p-cap${i}" value="${p[2]}" min="0">`}</td><td><input type="number" id="p-a${i}" value="${p[3]}" min="0" max="100"></td><td><input type="number" id="p-q${i}" value="${p[4]}" min="0" max="100"></td></tr>`).join('');
+function pool(){
+  const dem=+$('p-dem').value, rpt=+$('p-rpt').value, corr=$('p-corr').checked;
+  const P=PROV.map((p,i)=>({n:p[0],on:$('p-on'+i).checked,cap:i===3?Infinity:+$('p-cap'+i).value,a:+$('p-a'+i).value/100,q:+$('p-q'+i).value/100})).filter(p=>p.on);
+  const cap=P.reduce((s,p)=>s+p.cap,0);
+  let fails=1; const unitsA=[]; P.forEach(p=>{unitsA.push(p);});
+  const indep=1-P.reduce((s,p)=>s*(1-p.a),1);
+  let avail=indep;
+  if(corr){const a=P.find(p=>p.n.startsWith('A')),bb=P.find(p=>p.n.startsWith('B'));
+    if(a&&bb){avail=1-P.filter(p=>p!==bb&&p!==a).reduce((s,p)=>s*(1-p.a),1)*(1-a.a);}}
+  let left=dem; const served=P.map(p=>{const x=Math.min(left,p.cap);left-=x;return x;});
+  const tot=served.reduce((s,x)=>s+x,0), qual=tot?served.reduce((s,x,i)=>s+x*P[i].q,0)/tot:0;
+  $('p-kv').innerHTML=`<dt>Daily capacity</dt><dd class="big">${isFinite(cap)?fmt(cap):'unlimited'} requests</dd><dt>Complete tasks a day</dt><dd>${isFinite(cap)?fmt(Math.floor(cap/rpt)):'unlimited'}</dd><dt>Availability, independent failures</dt><dd class="big">${indep.toFixed(4)}</dd>`+(corr?`<dt>Availability, A and B fail together</dt><dd class="big bad-t">${avail.toFixed(4)}</dd>`:'')+`<dt>Expected pass rate of the work served</dt><dd class="big">${tot?f1(100*qual)+'%':'—'}</dd><dt>Requests unserved today</dt><dd class="${left>0?'bad-t':''}">${fmt(left)}</dd>`;
+  const mx=Math.max(dem,1);
+  $('p-bars').innerHTML=P.map((p,i)=>`<div class="barrow"><span>${esc(p.n.split(' · ')[0])} serves</span><div><div class="bar" style="width:${(100*served[i]/mx).toFixed(1)}%"></div></div><span>${fmt(served[i])}</span></div>`).join('')+(left>0?`<div class="barrow"><span>Unserved</span><div><div class="bar" style="width:${(100*left/mx).toFixed(1)}%;background:var(--b)"></div></div><span>${fmt(left)}</span></div>`:'');
+  const best=Math.max(...P.map(p=>p.q));
+  $('p-verdict').textContent=left>0?`The pool cannot serve ${fmt(left)} of ${fmt(dem)} requests today: add capacity or a local fallback.`:qual<best-0.02?`All work is served, but the pool's average pass rate (${f1(100*qual)}%) is below its best engine (${f1(100*best)}%): availability up, quality down.`:'All work is served at the quality of the best engine.';
+  $('p-simout').textContent='';
+}
+document.querySelectorAll('#t4 input').forEach(el=>el.addEventListener('input',pool)); pool();
+$('p-sim').onclick=()=>{
+  let s=12345; const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};
+  const corr=$('p-corr').checked; const P=PROV.map((p,i)=>({n:p[0],on:$('p-on'+i).checked,a:+$('p-a'+i).value/100})).filter(p=>p.on);
+  let up=0; const N=10000;
+  for(let k=0;k<N;k++){let any=false;let shared=null;
+    for(const p of P){let u;
+      if(corr&&(p.n.startsWith('A')||p.n.startsWith('B'))){if(shared===null)shared=rnd()<(P.find(q=>q.n.startsWith('A'))||p).a;u=shared;}else u=rnd()<p.a;
+      if(u){any=true;}}
+    if(any)up++;}
+  $('p-simout').textContent=`Simulated: at least one provider usable in ${fmt(up)} of ${fmt(N)} moments (${(up/N).toFixed(4)}). Compare with the formula above.`;
+};
+// ---------- Tool 5
+function receipt(){
+  const ti=+$('r-in').value, to=+$('r-out').value, pi=+$('r-pi').value, po=+$('r-po').value;
+  const est=ti*pi+to*po; let bill=0, rows=0; const flags=[];
+  $('r-log').value.split('\n').forEach(l=>{const c=l.split(',').map(x=>x.trim()); if(c.length<5||!c[0])return; rows++;
+    const cost=(+c[1])*(+c[3])/1e6+(+c[2])*(+c[4])/1e6; bill+=cost;
+    if(cost>0) flags.push(['bad',`Paid request: ${esc(c[0])} cost USD ${cost.toFixed(4)}${/auto/i.test(c[0])?' — an automatic model choice picked a paid model':''}.`]);});
+  if(!flags.length&&rows) flags.push(['ok',`All ${rows} logged model(s) were free.`]);
+  $('r-kv').innerHTML=`<dt>Agent&rsquo;s cost screen (reference prices)</dt><dd class="big">USD ${f2(est)}</dd><dt>Provider&rsquo;s log (the receipt)</dt><dd class="big ${bill>0?'bad-t':'ok-t'}">USD ${bill.toFixed(4)}</dd>`;
+  $('r-flags').innerHTML=flags.map(([c,m])=>li(c,m)).join('')+li('info','The estimate is not a bill, and a small estimate is not proof of no charge. Check the billing page.');
+}
+['r-in','r-out','r-pi','r-po','r-log'].forEach(id=>$(id).addEventListener('input',receipt));
+$('r-log').value=D.logfree; $('r-free').onclick=()=>{$('r-log').value=D.logfree;receipt();}; $('r-paid').onclick=()=>{$('r-log').value=D.logpaid;receipt();};
+receipt();
+function tco(){
+  const sub=+$('c-sub').value*12, gpu=+$('c-gpu').value/+$('c-yr').value, kwh=+$('c-w').value/1000*+$('c-h').value*+$('c-d').value, el=kwh*+$('c-kwh').value, loc=gpu+el;
+  const mx=Math.max(sub,loc,1);
+  $('c-bars').innerHTML=[['Subscription',sub],['Local GPU + power',loc],['Free cloud tier',0]].map(([l,x],i)=>`<div class="barrow"><span>${l}</span><div><div class="bar" style="width:${(100*x/mx).toFixed(1)}%;${i===1?'background:var(--dot)':''}"></div></div><span>${f2(x)}</span></div>`).join('');
+  $('c-kv').innerHTML=`<dt>Energy</dt><dd>${f2(kwh)} kWh = USD ${f2(el)}</dd><dt>Local total per year</dt><dd class="big">USD ${f2(loc)}</dd><dt>Subscription per year</dt><dd class="big">USD ${f2(sub)}</dd>`;
+  $('c-verdict').textContent=`Difference: USD ${f2(Math.abs(loc-sub))} a year. The free cloud tier costs USD 0 but pays in caps, waiting and data exposure. Choose on privacy, offline need, speed and quality.`;
+}
+['c-sub','c-gpu','c-yr','c-w','c-h','c-d','c-kwh'].forEach(id=>$(id).addEventListener('input',tco)); tco();
+})();
+</script>
+</body></html>

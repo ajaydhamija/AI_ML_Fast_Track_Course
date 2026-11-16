@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG Retrieval Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one scrolling study sheet with sticky index; each demo is a worksheet panel, controls left, evidence right. Course palette: navy + Lecture 15 accent. */
+
+:root{
+  --bg:#F6F7F8; --surface:#FFFFFF; --fg:#18243A; --muted:#5D6878; --line:#DCDFE4;
+  --navy:#1B3A5E; --accent:#2E7D32; --accent-soft:#E8F3E8; --a:#2869A0; --b:#B8430F; --good:#1E7A45; --good-soft:#E4F3EA; --warn:#A6620C; --warn-soft:#FBF0DD; --dot:#B9C2CD;
+  --font-body:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161D; --surface:#1A212B; --fg:#E3E7EC; --muted:#9AA5B3; --line:#2C3644;
+  --navy:#9DBDE0; --accent:#81C784; --accent-soft:#18291A; --a:#7FB2E5; --b:#F08A55; --good:#6CCB92; --good-soft:#15291F; --warn:#F0B25C; --warn-soft:#2E2414; --dot:#4A5666; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161D; --surface:#1A212B; --fg:#E3E7EC; --muted:#9AA5B3; --line:#2C3644;
+  --navy:#9DBDE0; --accent:#81C784; --accent-soft:#18291A; --a:#7FB2E5; --b:#F08A55; --good:#6CCB92; --good-soft:#15291F; --warn:#F0B25C; --warn-soft:#2E2414; --dot:#4A5666; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15.5px;line-height:1.55;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:28px 64px}
+header.top{display:grid;gap:6px;padding-block:8px 18px;border-bottom:2px solid var(--accent)}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0;color:var(--navy);text-wrap:balance}
+.lede{color:var(--muted);max-width:72ch;margin:0}
+nav.idx{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px 18px;padding-block:10px;border-bottom:1px solid var(--line)}
+nav.idx a{color:var(--navy);text-decoration:none;font-weight:500;font-size:14px}
+nav.idx a:hover,nav.idx a:focus-visible{color:var(--accent);text-decoration:underline}
+section{padding-block:26px 4px}
+h2{font-size:22px;margin:0 0 4px;color:var(--navy);text-wrap:balance}
+h2 .tag{font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--accent);margin-right:10px;vertical-align:2px}
+h3{font-size:16px;margin:0}
+.intro{color:var(--muted);max-width:76ch;margin:0 0 14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+@media (max-width:780px){.duo{grid-template-columns:minmax(0,1fr)}}
+.duo>*,.stack>*{min-width:0}
+.stack{display:grid;gap:12px;align-content:start}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+label{display:grid;gap:3px;font-size:13px;color:var(--muted)}
+input[type=number],select{font-family:var(--font-mono);font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rangerow{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:10px;align-items:center}
+.rangerow output{font-family:var(--font-mono);text-align:right;color:var(--fg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:14px;font-weight:600;border-radius:6px;padding:7px 12px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--surface)}
+button.ghost{background:transparent;color:var(--accent)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:14.5px;padding:12px 14px;border-radius:6px;background:var(--accent-soft);margin:0}
+.kv dt{margin:0}.kv dd{margin:0;font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right;font-weight:500}
+.kv dd.big{font-size:18px;color:var(--accent);font-weight:600}
+.verdict{font-size:14.5px;margin:0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0}
+.note{font-size:14px;margin:0;padding:10px 12px;border-left:3px solid var(--warn);background:var(--warn-soft);border-radius:0 6px 6px 0}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+svg,canvas{display:block;width:100%;height:auto;max-width:100%}
+canvas{border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+svg text{fill:var(--muted);font-family:var(--font-mono);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.hi{color:var(--accent);font-weight:600}
+.flaws{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.flaw{display:grid;gap:8px;align-content:start}
+.flaw .disc{font-family:var(--font-mono);font-size:12px;color:var(--accent);letter-spacing:.03em}
+.flaw p{margin:0;font-size:14.5px}
+details{border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+details p{margin-top:6px!important}
+footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.trace{font-family:var(--font-mono);font-size:13px;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px}
+.trace .t{color:var(--navy)}.trace .a{color:var(--accent);font-weight:600}.trace .o{color:var(--muted)}.trace .x{color:var(--b);font-weight:600}.trace .f{color:var(--good);font-weight:600}
+textarea{font-family:var(--font-mono);font-size:13.5px;padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%;resize:vertical}
+input[type=text]{font-family:var(--font-body);font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-family:var(--font-mono);font-size:13px;padding:2px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.chip.hl{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.ok{color:var(--good);font-weight:600}.bad{color:var(--b);font-weight:600}.wait{color:var(--warn);font-weight:600}
+td.l{text-align:left;white-space:normal}
+
+</style>
+
+</head><body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Unit 4 &middot; AI &amp; Machine Learning in Warfare &middot; Lecture 15</div>
+  <h1>RAG Retrieval Lab</h1>
+  <p class="lede">Chunk a manual and size its index, search a small library with BM25, with embeddings and with both fused, count what hierarchical retrieval saves, and score a retriever with precision, recall, MRR and nDCG. Every result updates as you change the inputs.</p>
+</header>
+<nav class="idx" aria-label="Sections"><a href="#chunk">Chunking</a><a href="#search">Hybrid search</a><a href="#hier">Hierarchical</a><a href="#eval">Evaluation</a><a href="#drill">Drill</a></nav>
+<section id="chunk">
+  <h2><span class="tag">DEMO 1</span>Chunking a manual and sizing the index</h2>
+  <p class="intro">A document of L tokens cut into chunks of c tokens with o tokens of overlap gives N = &lceil;(L &minus; o)/(c &minus; o)&rceil; chunks. Each chunk becomes one vector.</p>
+  <div class="panel duo">
+    <div class="stack" id="csl">
+      <div class="fields"><label for="cdocs">Documents<input id="cdocs" type="number" value="20"></label><label for="cdim">Embedding dimensions<input id="cdim" type="number" value="768"></label><label for="cpq">PQ codes (bytes)<input id="cpq" type="number" value="96"></label></div>
+      <dl class="kv"><dt>Chunks per document</dt><dd class="big" id="c1"></dd><dt>Extra chunks caused by overlap</dt><dd id="c2"></dd><dt>Vectors in the index</dt><dd id="c3"></dd><dt>Storage float32 &middot; with PQ</dt><dd id="c4"></dd></dl>
+    </div>
+    <div class="stack"><svg id="csvg" viewBox="0 0 440 150" role="img" aria-label="Chunks laid along the document"></svg>
+      <p class="verdict" id="cver"></p></div>
+  </div>
+</section>
+
+<section id="search">
+  <h2><span class="tag">DEMO 2</span>Lexical, vector and hybrid search on a small library</h2>
+  <p class="intro">Ten illustrative manual chunks. <b>BM25</b> scores exact words (k<sub>1</sub> = 1.2, b = 0.75). The <b>vector</b> score is the cosine between toy concept embeddings, so synonyms match (&ldquo;tonnage&rdquo; &asymp; &ldquo;load&rdquo;, &ldquo;span&rdquo; &asymp; &ldquo;bridge&rdquo;). <b>RRF</b> fuses the two rankings; a chunk missing from a list gets nothing from it.</p>
+  <div class="panel">
+    <div class="stack">
+      <label for="sq">Query<input id="sq" type="text" value="what tonnage can the span take"></label>
+      <div class="btns"><button type="button" class="ghost" id="sq1">Paraphrase</button><button type="button" class="ghost" id="sq2">Exact code: M3 rig</button><button type="button" class="ghost" id="sq3">Ford at km 18 after rain</button></div>
+      <label for="sk">RRF constant k<div class="rangerow"><input id="sk" type="range" min="1" max="100" step="1" value="60"><output id="sko"></output></div></label>
+      <div class="tbl"><table><thead><tr><th>chunk</th><th>BM25</th><th>rank</th><th>cosine</th><th>rank</th><th>RRF</th><th>fused</th></tr></thead><tbody id="stab"></tbody></table></div>
+      <p class="verdict" id="sver"></p>
+    </div>
+  </div>
+</section>
+
+<section id="hier">
+  <h2><span class="tag">DEMO 3</span>What hierarchical retrieval saves</h2>
+  <p class="intro">Top-down routing scores manual summaries, keeps the best b, scores their section summaries, keeps b, then scores their chunks. RAPTOR builds summary levels by clustering. Parent&ndash;child retrieval matches small chunks and returns whole sections.</p>
+  <div class="panel duo">
+    <div class="stack">
+      <div class="fields"><label for="hm">Manuals<input id="hm" type="number" value="20"></label><label for="hs">Sections per manual<input id="hs" type="number" value="25"></label><label for="hc">Chunks per section<input id="hc" type="number" value="20"></label></div>
+      <label for="hb">Beam width b<div class="rangerow"><input id="hb" type="range" min="1" max="10" step="1" value="2"><output id="hbo"></output></div></label>
+      <dl class="kv"><dt>Chunks (flat comparisons)</dt><dd id="h1"></dd><dt>Top-down comparisons</dt><dd class="big" id="h2"></dd><dt>Share of flat search</dt><dd id="h3"></dd></dl>
+      <div class="fields"><label for="hr">RAPTOR cluster size<input id="hr" type="number" value="10"></label><label for="hk">Child hits<input id="hk" type="number" value="5"></label><label for="hp">Distinct parents<input id="hp" type="number" value="3"></label><label for="hz">Parent size (tokens)<input id="hz" type="number" value="1200"></label></div>
+      <dl class="kv"><dt>RAPTOR summary nodes</dt><dd id="h4"></dd><dt>Parent&ndash;child tokens in the prompt</dt><dd id="h5"></dd></dl>
+    </div>
+    <div class="stack"><svg id="hsvg" viewBox="0 0 440 210" role="img" aria-label="Comparisons per level"></svg><p class="verdict" id="hver"></p></div>
+  </div>
+</section>
+
+<section id="eval">
+  <h2><span class="tag">DEMO 4</span>Scoring a retriever and an answer</h2>
+  <p class="intro">Set the graded relevance (0&ndash;3) of the top ten results for one query and the number of relevant chunks that exist. Binary metrics treat any grade above 0 as relevant.</p>
+  <div class="panel duo">
+    <div class="stack">
+      <div class="fields" id="egrid"></div>
+      <div class="fields"><label for="erel">Relevant chunks in the collection<input id="erel" type="number" value="4"></label><label for="ecl">Answer claims<input id="ecl" type="number" value="8"></label><label for="esu">Claims supported<input id="esu" type="number" value="7"></label></div>
+      <label for="ek">Cut-off k<div class="rangerow"><input id="ek" type="range" min="1" max="10" step="1" value="5"><output id="eko"></output></div></label>
+      <div class="btns"><button type="button" class="ghost" id="ep">Lecture nDCG example</button></div>
+    </div>
+    <div class="stack"><dl class="kv"><dt>Precision@k</dt><dd class="big" id="e1"></dd><dt>Recall@k</dt><dd class="big" id="e2"></dd><dt>Reciprocal rank</dt><dd id="e3"></dd><dt>DCG@k &middot; ideal DCG@k</dt><dd id="e4"></dd><dt>nDCG@k</dt><dd class="big" id="e5"></dd><dt>Faithfulness</dt><dd class="big" id="e6"></dd></dl>
+      <p class="verdict" id="ever"></p></div>
+  </div>
+</section>
+
+<section id="drill">
+  <h2><span class="tag">DRILL</span>What went wrong?</h2>
+  <p class="intro">Decide before you open each answer.</p>
+  <div class="flaws" id="drillbox"></div>
+</section>
+
+<footer>AK DHAMIJA, Researcher &amp; Instructor, AI &amp; Machine Learning &middot; Unit 4: Simulation Strategies in Warfare &middot; Lecture 15</footer>
+</div>
+<script>
+(function(){
+
+const $=id=>document.getElementById(id), v=id=>{const x=parseFloat($(id).value);return isFinite(x)?x:0};
+const pc=(x,d=1)=>isFinite(x)?(100*x).toFixed(d)+'%':'—', f=(x,d=2)=>isFinite(x)?x.toFixed(d):'—';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function Phi(x){const s=x<0?-1:1;x=Math.abs(x)/Math.SQRT2;const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return 0.5*(1+s*y);}
+function invPhi(p){const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-0.00778489400243029,-0.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],d=[0.00778469570904146,0.32246712907004,2.445134137143,3.75440866190742];const pl=0.02425;let q,r;if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
+function rng(seed){return function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}}
+function gauss(r){const u=Math.max(1e-12,r()),w=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*w);}
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function axes(s,o){/* o: {x0,x1,y0,y1,xmin,xmax,ymin,ymax,xt:[],yt:[],xl,yl,fx,fy} returns X,Y */
+ const X=t=>o.x0+(t-o.xmin)/(o.xmax-o.xmin)*(o.x1-o.x0),Y=t=>o.y0-(t-o.ymin)/(o.ymax-o.ymin)*(o.y0-o.y1);
+ el('line',{x1:o.x0,y1:o.y0,x2:o.x1,y2:o.y0,stroke:css('--line')},s);el('line',{x1:o.x0,y1:o.y0,x2:o.x0,y2:o.y1,stroke:css('--line')},s);
+ (o.yt||[]).forEach(t=>{el('line',{x1:o.x0,y1:Y(t),x2:o.x1,y2:Y(t),stroke:css('--line'),'stroke-dasharray':'2 3'},s);const tx=el('text',{x:o.x0-5,y:Y(t)+4,'text-anchor':'end'},s);tx.textContent=o.fy?o.fy(t):t;});
+ (o.xt||[]).forEach(t=>{const tx=el('text',{x:X(t),y:o.y0+15,'text-anchor':'middle'},s);tx.textContent=o.fx?o.fx(t):t;});
+ if(o.xl){const t=el('text',{x:(o.x0+o.x1)/2,y:o.y0+30,'text-anchor':'middle'},s);t.textContent=o.xl;}
+ if(o.yl){const t=el('text',{x:12,y:(o.y0+o.y1)/2,'text-anchor':'middle',transform:'rotate(-90 12 '+((o.y0+o.y1)/2)+')'},s);t.textContent=o.yl;}
+ return [X,Y];}
+function path(pts,X,Y){return pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');}
+function drill(id,items){const box=$(id);items.forEach(([d,s,a])=>{const e=document.createElement('div');e.className='panel flaw';e.innerHTML='<div class="disc">'+d+'</div><p>'+s+'</p><details><summary>Show the answer</summary><p>'+a+'</p></details>';box.appendChild(e);});}
+function onTheme(fn){try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',fn);new MutationObserver(fn).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(e){}}
+
+const fmt=n=>Math.round(n).toLocaleString('en-GB');
+function rangeLabel(box,id,lab,min,max,step,val){const l=document.createElement('label');l.htmlFor=id;l.innerHTML=lab+'<div class="rangerow"><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output id="'+id+'o"></output></div>';box.insertBefore(l,box.firstChild);}
+const bytes=b=>b>=1e9?f(b/1e9,2)+' GB':b>=1e6?f(b/1e6,1)+' MB':fmt(b/1e3)+' kB';
+
+/* Demo 1 */
+(function(){const box=$('csl');rangeLabel(box,'co','Overlap o (tokens)',0,400,10,100);rangeLabel(box,'cc','Chunk size c (tokens)',100,2000,50,500);rangeLabel(box,'cL','Document length L (tokens)',1000,50000,500,10000);})();
+function chunk(){const L=v('cL'),c=v('cc'),o=Math.min(v('co'),c-50);$('cLo').textContent=fmt(L);$('cco').textContent=c;$('coo').textContent=o;
+ const N=L<=c?1:Math.ceil((L-o)/(c-o)),N0=Math.ceil(L/c),D=Math.max(1,v('cdocs')),V=N*D,dim=v('cdim'),pq=v('cpq');
+ $('c1').textContent=N;$('c2').textContent='+'+(N-N0)+' ('+pc(N/N0-1,0)+')';$('c3').textContent=fmt(V);$('c4').textContent=bytes(V*dim*4)+' · '+bytes(V*pq)+' ('+f(dim*4/pq,0)+'×)';
+ $('cver').textContent=c<200?'Very small chunks match precisely but lose context; consider parent–child retrieval to return the surrounding section.':c>1200?'Large chunks carry context but dilute the embedding and fill the prompt quickly.':'A middle chunk size with modest overlap is a sound default; structure-aware splitting on headings and tables usually beats fixed sizes.';
+ const s=$('csvg');s.innerHTML='';const X=t=>20+t/L*400;el('rect',{x:20,y:20,width:400,height:16,fill:css('--accent-soft'),stroke:css('--line')},s);const t0=el('text',{x:20,y:14},s);t0.textContent='document: '+fmt(L)+' tokens';
+ const show=Math.min(N,40);for(let i=0;i<show;i++){const st=i*(c-o),en=Math.min(L,st+c);const y=48+(i%4)*22;el('rect',{x:X(st),y,width:Math.max(1.5,X(en)-X(st)),height:16,fill:i%2?css('--a'):css('--accent'),opacity:0.85,rx:2},s);}
+ if(N>show){const t=el('text',{x:420,y:146,'text-anchor':'end'},s);t.textContent='first '+show+' of '+N+' chunks shown';}}
+['cL','cc','co','cdocs','cdim','cpq'].forEach(id=>$(id).addEventListener('input',chunk));chunk();onTheme(chunk);
+
+/* Demo 2 */
+const DOCS=['Medium girder bridge in double-storey build over 30 m is classified MLC 70 for tracked vehicles.',
+'Reduce the bridge classification by one class in flood conditions or when the river current exceeds 3 m/s.',
+'Fording: wheeled trucks may ford water up to 0.75 m depth; check the river bed is firm first.',
+'Convoy speed on unpaved routes is limited to 40 km/h by day and 25 km/h by night.',
+'Fuel planning: a laden truck uses 35 litres per 100 km; carry a reserve of 20 percent of the route.',
+'The M3 amphibious rig can ferry loads up to MLC 70 across rivers when bridges are destroyed.',
+'Casualty evacuation: request MEDEVAC with a nine-line report and mark the landing zone.',
+'Heavy rain reduces cross-country mobility; expect road surfaces to soften after six hours.',
+'Route Bravo ford at km 18 floods after rain; depth gauge readings are posted hourly.',
+'Radio checks every 30 minutes on the convoy net; report crossing points by code word.'];
+const STOP=new Set('a an the of to in on by and or is are be can may for with when after at up first how what which much does do it its this that from per as than'.split(' '));
+const tok=s=>s.toLowerCase().replace(/[^a-z0-9.\s-]/g,' ').split(/\s+/).map(w=>w.replace(/^[.-]+|[.-]+$/g,'')).filter(w=>w&&!STOP.has(w));
+const CON={span:0,tonnage:1,crossing:0,bridge:0,bridges:0,ferry:0,ford:0,fording:0,cross:0,'cross-country':7,load:1,loads:1,weight:1,heavy:1,mlc:1,classified:1,classification:1,class:1,tonne:1,tonnes:1,laden:1,take:1,carry:1,
+ river:2,rivers:2,water:2,flood:2,floods:2,rain:2,current:2,depth:2,amphibious:2,wet:2,gauge:2,
+ truck:3,trucks:3,convoy:3,vehicles:3,vehicle:3,wheeled:3,tracked:3,rig:3,m3:3,
+ fuel:4,litres:4,reserve:4,refuel:4,diesel:4,casualty:5,medevac:5,evacuation:5,injured:5,wounded:5,'nine-line':5,landing:5,
+ weather:6,storm:6,soften:6,mobility:7,route:7,routes:7,road:7,roads:7,km:7,unpaved:7,speed:7,passable:7,radio:8,net:8,code:8,report:8,comms:8,checks:8};
+const DUAL={rain:[2,6],heavy:[1],flood:[2,6]};
+function emb(ws){const e=new Array(9).fill(0);ws.forEach(w=>{const d=DUAL[w]||(w in CON?[CON[w]]:[]);d.forEach(i=>e[i]+=1);});const n=Math.hypot(...e);return n?e.map(x=>x/n):e;}
+const DT=DOCS.map(tok),DE=DT.map(emb),AVG=DT.reduce((s,d)=>s+d.length,0)/DT.length;
+function bm25(q){const N=DT.length;return DT.map(d=>{let s=0;new Set(q).forEach(t=>{const nt=DT.filter(x=>x.includes(t)).length;if(!nt)return;const idf=Math.log((N-nt+0.5)/(nt+0.5)+1),fq=d.filter(x=>x===t).length;s+=idf*fq*2.2/(fq+1.2*(1-0.75+0.75*d.length/AVG));});return s;});}
+const rank=a=>{const o=a.map((x,i)=>[x,i]).sort((p,q)=>q[0]-p[0]||p[1]-q[1]);const r=new Array(a.length);o.forEach(([x,i],j)=>r[i]=x>0?j+1:a.length);return r;};
+function search(){const q=tok($('sq').value),k=v('sk');$('sko').textContent=k;const b=bm25(q),qe=emb(q),cv=DE.map(e=>e.reduce((s,x,i)=>s+x*qe[i],0));
+ const rb=rank(b),rv=rank(cv),rr=DOCS.map((_,i)=>(b[i]>0?1/(k+rb[i]):0)+(cv[i]>0?1/(k+rv[i]):0)),rf=rank(rr);const ord=DOCS.map((_,i)=>i).sort((x,y)=>rf[x]-rf[y]);
+ $('stab').innerHTML=ord.map(i=>'<tr><td class="l" style="max-width:420px">C'+(i+1)+' · '+DOCS[i]+'</td><td>'+f(b[i],2)+'</td><td class="'+(rb[i]===1?'hi':'')+'">'+(b[i]>0?rb[i]:'—')+'</td><td>'+f(cv[i],3)+'</td><td class="'+(rv[i]===1?'hi':'')+'">'+(cv[i]>0?rv[i]:'—')+'</td><td>'+f(rr[i],5)+'</td><td class="'+(rf[i]<=3?'hi':'')+'">'+rf[i]+'</td></tr>').join('');
+ const tb=rb.indexOf(1),tv=rv.indexOf(1);const nolex=b.every(x=>x===0),novec=cv.every(x=>x===0);
+ $('sver').textContent=nolex?'No query word appears in any chunk: lexical search finds nothing, while the concept embedding still matches by meaning.':novec?'The query has no words the toy embedding knows; only exact-term matching works here.':tb!==tv?'BM25 and vectors disagree on the best chunk (C'+(tb+1)+' vs C'+(tv+1)+'). Fusion rewards chunks near the top of both lists.':'Both methods put C'+(tb+1)+' first; fusion keeps it there and orders the rest by agreement.';}
+$('sq').addEventListener('input',search);$('sk').addEventListener('input',search);
+$('sq1').onclick=()=>{$('sq').value='what tonnage can the span take';search();};$('sq2').onclick=()=>{$('sq').value='M3 rig';search();};$('sq3').onclick=()=>{$('sq').value='is the ford at km 18 passable after rain';search();};search();
+
+/* Demo 3 */
+function hier(){const M=Math.max(1,v('hm')),S=Math.max(1,v('hs')),C=Math.max(1,v('hc')),b=Math.round(v('hb'));$('hbo').textContent=b;
+ const flat=M*S*C,l1=M,l2=Math.min(b,M)*S,l3=Math.min(b,S)*C,td=l1+l2+l3;$('h1').textContent=fmt(flat);$('h2').textContent=fmt(td)+' ('+l1+' + '+l2+' + '+l3+')';$('h3').textContent=pc(td/flat,2);
+ const cs=Math.max(2,v('hr'));let n=flat,nodes=0;while(n>1){n=Math.ceil(n/cs);nodes+=n;}$('h4').textContent=fmt(nodes)+' (+'+pc(nodes/flat,1)+')';
+ $('h5').textContent=fmt(Math.min(v('hp'),v('hk'))*v('hz'));
+ $('hver').textContent=b>=M?'With the beam as wide as the library, routing no longer prunes anything at the top level.':'Routing compares '+fmt(td)+' summaries and chunks instead of '+fmt(flat)+'. The risk: a wrong manual chosen at level 1 cannot be recovered, so keep b ≥ 2 and fall back to flat search when scores are close.';
+ const s=$('hsvg');s.innerHTML='';const mx=Math.log10(flat*1.5);const [X,Y]=axes(s,{x0:110,x1:420,y0:180,y1:10,xmin:0,xmax:mx,ymin:0,ymax:4,xt:[0,1,2,3,4,5,6].filter(t=>t<=mx),fx:t=>t?'10^'+t:'1',xl:'comparisons (log scale)'});
+ [['flat',flat,css('--b')],['level 1',l1,css('--accent')],['level 2',l2,css('--accent')],['level 3',l3,css('--accent')]].forEach(([l,val,c],i)=>{const y=Y(4-i)+6,h=(Y(0)-Y(1))-12;el('rect',{x:X(0),y,width:Math.max(1,X(Math.log10(Math.max(1,val)))-X(0)),height:h,fill:c,rx:2},s);const a=el('text',{x:104,y:y+h/2+4,'text-anchor':'end'},s);a.textContent=l;const t=el('text',{x:X(Math.log10(Math.max(1,val)))+5,y:y+h/2+4},s);t.textContent=fmt(val);});}
+['hm','hs','hc','hb','hr','hk','hp','hz'].forEach(id=>$(id).addEventListener('input',hier));hier();onTheme(hier);
+
+/* Demo 4 */
+(function(){const g=$('egrid');const def=[3,2,0,1,2,0,0,0,0,0];for(let i=0;i<10;i++){const l=document.createElement('label');l.htmlFor='eg'+i;l.innerHTML='Rank '+(i+1)+'<select id="eg'+i+'"><option>0</option><option>1</option><option>2</option><option>3</option></select>';g.appendChild(l);l.querySelector('select').value=def[i];}})();
+function ev(){const g=[...Array(10)].map((_,i)=>+$('eg'+i).value),k=Math.round(v('ek')),R=Math.max(1,v('erel'));$('eko').textContent=k;
+ const top=g.slice(0,k),hits=top.filter(x=>x>0).length,first=g.findIndex(x=>x>0);
+ const dcg=a=>a.reduce((s,r,i)=>s+(Math.pow(2,r)-1)/Math.log2(i+2),0),D=dcg(top),I=dcg([...g].sort((a,b)=>b-a).slice(0,k));
+ $('e1').textContent=f(hits/k,3);$('e2').textContent=f(Math.min(1,hits/R),3);$('e3').textContent=first<0?'0 (none in top 10)':'1/'+(first+1)+' = '+f(1/(first+1),3);$('e4').textContent=f(D,3)+' · '+f(I,3);$('e5').textContent=I>0?f(D/I,3):'—';
+ const cl=Math.max(1,v('ecl')),su=Math.min(v('esu'),cl);$('e6').textContent=f(su/cl,3)+' ('+(cl-su)+' unsupported)';
+ $('ever').textContent=(hits/R<0.7?'Recall is low: relevant chunks are being missed, so the generator cannot use them. Try hybrid search, query rewriting or better chunking. ':'Retrieval recall is reasonable. ')+(su<cl?'Every unsupported claim is a hallucination from the system’s point of view, even if true: remove it or mark it unverified.':'Every claim is supported by retrieved text.');}
+for(let i=0;i<10;i++)$('eg'+i).addEventListener('input',ev);['ek','erel','ecl','esu'].forEach(id=>$(id).addEventListener('input',ev));
+$('ep').onclick=()=>{[3,2,0,1,2,0,0,0,0,0].forEach((x,i)=>$('eg'+i).value=x);$('erel').value=4;$('ek').value=5;$('ecl').value=8;$('esu').value=7;ev();};ev();
+
+drill('drillbox',[
+ ['The missing code','Analysts search “M777 barrel wear” and get general artillery maintenance pages, never the M777 bulletin.','<b>Embeddings blur exact codes.</b> Add BM25 (hybrid search) so exact identifiers score highly, and fuse with RRF.'],
+ ['Half a table','An answer quotes a bridge class for the wrong span; the retrieved chunk began halfway through a load table.','<b>Fixed-size chunking cut the table.</b> Use structure-aware chunking or parent–child retrieval to return the whole table with its heading.'],
+ ['Last year’s edition','The system cites a superseded manual edition because both editions are indexed.','<b>Stale index and missing metadata.</b> Store edition and date, filter to current documents, and re-index on publication.'],
+ ['Clearance after the fact','A secret paragraph reached the prompt for an uncleared user; the answer was then “filtered”.','<b>Access control too late.</b> Filter by clearance inside the search so restricted chunks are never candidates.'],
+ ['More is safer','Retrieving 40 chunks per question made answers worse and slower than retrieving 6.','<b>Distraction and cost.</b> Irrelevant passages dilute attention and fill the window. Retrieve broadly, re-rank, and keep the best few.'],
+ ['True but unsupported','An answer adds a correct fact that none of the retrieved passages contain, and the evaluation scores it as faithful.','<b>Faithfulness is about support, not truth.</b> The claim is ungrounded; the evaluator should mark it, and the prompt should require citations.']]);
+
+})();
+</script>
+
+</body></html>

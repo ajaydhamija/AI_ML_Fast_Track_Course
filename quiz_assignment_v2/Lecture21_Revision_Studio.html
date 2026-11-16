@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one scrolling study sheet; sticky section index; worksheet-style panels with live calculators. Course palette: navy + Lecture 13 plum. */
+/* Layout: one scrolling study sheet; sticky section index; worksheet-style panels with live calculators. Course palette: navy + Lecture 21 plum. */
 :root{
   --bg:#F5F7FA; --surface:#FFFFFF; --fg:#16243A; --muted:#5B6B7F; --line:#D6DEE8;
   --navy:#1B3A5E; --accent:#5E1F6A; --accent-soft:#F1E8F4; --good:#1E7A45; --good-soft:#E4F3EA; --warn:#A6620C; --warn-soft:#FBF0DD;
@@ -90,9 +90,9 @@ html{scroll-behavior:smooth}
 </head><body>
 <div class="wrap">
 <header class="top">
-  <div class="eyebrow">Unit 4 &middot; AI &amp; Machine Learning in Warfare &middot; Lecture 13</div>
+  <div class="eyebrow">Unit 4 &middot; AI &amp; Machine Learning in Warfare &middot; Lecture 21</div>
   <h1>Revision Studio</h1>
-  <p class="lede">Work the air-defence case with live numbers, now with a CNN imagery check, sit Practice Exam II and mark yourself, check any formula on the bench, and review how the methods connect. Change any input; every result updates at once.</p>
+  <p class="lede">Work the air-defence case with live numbers, now with a CNN imagery check and a report-processing workflow, sit Practice Exam II and mark yourself, check any formula on the bench, and review how the methods connect. Change any input; every result updates at once.</p>
   <p class="lede" style="font-size:13.5px">AK DHAMIJA, Researcher &amp; Instructor, AI &amp; Machine Learning &middot; <a href="mailto:dhamija.ak@gmail.com" style="color:inherit">dhamija.ak@gmail.com</a> &middot; <a href="tel:+919811453163" style="color:inherit">9811453163</a></p>
 </header>
 
@@ -102,7 +102,7 @@ html{scroll-behavior:smooth}
 
 <section id="case">
   <h2><span class="tag">Part 1</span>One air-defence sector, end to end</h2>
-  <p class="intro">The numbers start at the values used in the Lecture 13 reference text. Change them to see how base rates, sensor quality and costs move each decision.</p>
+  <p class="intro">The numbers start at the values used in the Lecture 21 reference text. Change them to see how base rates, sensor quality and costs move each decision.</p>
   <div class="steps">
     <div class="panel step">
       <div>
@@ -189,8 +189,40 @@ html{scroll-behavior:smooth}
       </div>
     </div>
 
+    <div class="panel step">
+      <div>
+        <div class="lab">STEP 4b &middot; LECTURES 13&ndash;17 &middot; WHAT DO THE REPORTS SAY?</div>
+        <h3>Index the reports, process them reliably, keep the reviewer within capacity</h3>
+        <div class="fields">
+          <label for="xlib">Reports in the index<input id="xlib" type="number" value="40000" min="1" step="1000"></label>
+          <label for="xtok">Tokens per report<input id="xtok" type="number" value="1200" min="1" step="100"></label>
+          <label for="xc">Chunk size c<input id="xc" type="number" value="400" min="10" step="50"></label>
+          <label for="xo">Overlap o<input id="xo" type="number" value="50" min="0" step="10"></label>
+          <label for="xday">Reports per day<input id="xday" type="number" value="300" min="0" step="10"></label>
+          <label for="xn">Workflow steps n<input id="xn" type="number" value="4" min="1" step="1"></label>
+          <label for="xp">Per-step success p<input id="xp" type="number" value="0.96" min="0" max="1" step="0.01"></label>
+          <label for="xg">Gate catch rate c<input id="xg" type="number" value="0.9" min="0" max="1" step="0.05"></label>
+          <label for="xk">Attempts per step<input id="xk" type="number" value="2" min="1" max="5" step="1"></label>
+          <label for="xs">Share sampled for review<input id="xs" type="number" value="0.15" min="0" max="1" step="0.01"></label>
+          <label for="xm">Minutes per review<input id="xm" type="number" value="3" min="0" step="0.5"></label>
+          <label for="xh">Reviewer hours per day<input id="xh" type="number" value="3" min="0.1" step="0.5"></label>
+        </div>
+        <div class="eq" style="margin-top:10px">N = &lceil;(L &minus; o)/(c &minus; o)&rceil; &middot; silent = (1 &minus; p)(1 &minus; c) &middot; &rho; = demand / capacity</div>
+      </div>
+      <div class="out">
+        <dl class="kv">
+          <dt>Chunks per report &middot; in the index</dt><dd id="o4a">&mdash;</dd>
+          <dt>Embedding storage (768-d, float32)</dt><dd id="o4b">&mdash;</dd>
+          <dt>Reports processed clean</dt><dd class="big" id="o4c">&mdash;</dd>
+          <dt>With a silent error &middot; escalated to a human</dt><dd id="o4d">&mdash;</dd>
+          <dt>Reviewer utilisation &rho;</dt><dd class="big" id="o4e">&mdash;</dd>
+        </dl>
+        <p class="note" id="n4">&nbsp;</p>
+      </div>
+    </div>
+
     <div class="panel">
-      <div class="lab">STEPS 4&ndash;6 &middot; LECTURES 4&ndash;14</div>
+      <div class="lab">STEPS 4&ndash;6 &middot; LECTURES 4&ndash;19</div>
       <h3 style="margin-bottom:6px">Novelty, decision and validation</h3>
       <p style="margin:0 0 6px"><b>Reports (Lectures 8&ndash;9).</b> A BERT-type encoder tags units, places, equipment and times in the sector&rsquo;s intelligence reports and links them to the track; an analyst checks every extracted fact, because fluent output is not verified output, and an attention map is a clue, not an explanation.</p>
       <p style="margin:0 0 6px"><b>Step 4.</b> A CUSUM on the daily mean radar cross-section of unidentified tracks alarms on day 5. HDBSCAN finds a small dense group with an unfamiliar speed and altitude combination, which goes to analysts, not to the engagement chain.</p>
@@ -202,14 +234,14 @@ html{scroll-behavior:smooth}
 
 <section id="exam">
   <h2><span class="tag">Part 2</span>Practice Exam II</h2>
-  <p class="intro">52 marks. Answer on paper first, then open each model answer and enter the marks you earned. Your marks stay in this browser only.</p>
+  <p class="intro">64 marks. Answer on paper first, then open each model answer and enter the marks you earned. Your marks stay in this browser only.</p>
   <div class="exam" id="examlist"></div>
-  <div class="total"><span>Your total: <b id="tot">0</b> / 52</span><button type="button" id="clr">Clear my marks</button></div>
+  <div class="total"><span>Your total: <b id="tot">0</b> / 64</span><button type="button" id="clr">Clear my marks</button></div>
 </section>
 
 <section id="bench">
   <h2><span class="tag">Part 3</span>Formula bench</h2>
-  <p class="intro">Twelve formulas examiners ask for most. Change the inputs to check your own working.</p>
+  <p class="intro">Eighteen formulas examiners ask for most. Change the inputs to check your own working.</p>
   <div class="bench">
     <div class="panel tool"><h3>Base rate &rarr; precision (L1)</h3>
       <div class="fields"><label for="bsens">Sensitivity<input id="bsens" type="number" value="0.99" step="0.01" min="0" max="1"></label><label for="bspec">Specificity<input id="bspec" type="number" value="0.99" step="0.01" min="0" max="1"></label><label for="bprev">Prevalence<input id="bprev" type="number" value="0.001" step="0.001" min="0" max="1"></label></div>
@@ -241,12 +273,30 @@ html{scroll-behavior:smooth}
     <div class="panel tool"><h3>PPO clipped term (L11)</h3>
       <div class="fields"><label for="pr">Ratio r<input id="pr" type="number" value="0.7" step="0.05" min="0"></label><label for="pa">Advantage A<input id="pa" type="number" value="-3" step="0.5"></label><label for="pe">&epsilon;<input id="pe" type="number" value="0.2" step="0.05" min="0"></label></div>
       <div class="res" id="rp"></div><p class="why">min(rA, clip(r, 1&minus;&epsilon;, 1+&epsilon;)&middot;A).</p></div>
-    <div class="panel tool"><h3>Is the difference real? (L12&ndash;L14)</h3>
+    <div class="panel tool"><h3>Is the difference real? (L12&ndash;L22)</h3>
       <div class="fields"><label for="zp1">Rate A<input id="zp1" type="number" value="0.84" step="0.01" min="0" max="1"></label><label for="zp2">Rate B<input id="zp2" type="number" value="0.80" step="0.01" min="0" max="1"></label><label for="zn">n per side<input id="zn" type="number" value="100" step="10" min="2"></label></div>
       <div class="res" id="rz"></div><p class="why">Two-proportion z-test with unpooled standard error.</p></div>
-    <div class="panel tool"><h3>Wilson interval (L14)</h3>
+    <div class="panel tool"><h3>Wilson interval (L22)</h3>
       <div class="fields"><label for="wk">Successes k<input id="wk" type="number" value="18" step="1" min="0"></label><label for="wn">Trials n<input id="wn" type="number" value="20" step="1" min="1"></label></div>
       <div class="res" id="rw"></div><p class="why">Honest 95% interval for small counts; never exceeds 0&ndash;1.</p></div>
+    <div class="panel tool"><h3>Temperature softmax (L13&ndash;L14)</h3>
+      <div class="fields"><label for="ts1">Score 1<input id="ts1" type="number" value="2" step="0.5"></label><label for="ts2">Score 2<input id="ts2" type="number" value="1" step="0.5"></label><label for="ts3">Score 3<input id="ts3" type="number" value="0.5" step="0.5"></label><label for="ts4">Score 4<input id="ts4" type="number" value="-1" step="0.5"></label><label for="tsT">Temperature T<input id="tsT" type="number" value="1" step="0.1" min="0.05"></label></div>
+      <div class="res" id="rts"></div><p class="why">P(i) = e^(z&#7522;/T) / &Sigma; e^(z&#11388;/T); lower T sharpens, never corrects.</p></div>
+    <div class="panel tool"><h3>Reciprocal rank fusion (L15)</h3>
+      <div class="fields"><label for="rf1">BM25 rank<input id="rf1" type="number" value="1" step="1" min="1"></label><label for="rf2">Vector rank<input id="rf2" type="number" value="5" step="1" min="1"></label><label for="rfk">k<input id="rfk" type="number" value="60" step="1" min="1"></label></div>
+      <div class="res" id="rrf"></div><p class="why">RRF = 1/(k + rank&#8321;) + 1/(k + rank&#8322;); ranks only, no score calibration.</p></div>
+    <div class="panel tool"><h3>Chain reliability (L16)</h3>
+      <div class="fields"><label for="cp">Per-step p<input id="cp" type="number" value="0.97" step="0.01" min="0" max="1"></label><label for="cn">Steps n<input id="cn" type="number" value="5" step="1" min="1"></label><label for="ck">Attempts k<input id="ck" type="number" value="2" step="1" min="1"></label></div>
+      <div class="res" id="rcr"></div><p class="why">p&#8319; without gates; (1 &minus; (1 &minus; p)&#7503;)&#8319; behind perfect gates.</p></div>
+    <div class="panel tool"><h3>Agent context growth (L17)</h3>
+      <div class="fields"><label for="ab">Fixed prompt B<input id="ab" type="number" value="1500" step="100" min="0"></label><label for="ad">Added per step &Delta;<input id="ad" type="number" value="500" step="50" min="0"></label><label for="an">Steps n<input id="an" type="number" value="10" step="1" min="1"></label></div>
+      <div class="res" id="rag"></div><p class="why">Input tokens = nB + &Delta;&middot;n(n+1)/2: quadratic in steps.</p></div>
+    <div class="panel tool"><h3>UCT branch choice (L17)</h3>
+      <div class="fields"><label for="uw">Child value W<input id="uw" type="number" value="1" step="0.5"></label><label for="unj">Child visits N&#11388;<input id="unj" type="number" value="2" step="1" min="1"></label><label for="un">Parent visits N<input id="un" type="number" value="20" step="1" min="1"></label><label for="uc">c<input id="uc" type="number" value="1.414" step="0.1" min="0"></label></div>
+      <div class="res" id="ruc"></div><p class="why">UCT = W/N&#11388; + c&radic;(ln N / N&#11388;): exploit plus explore.</p></div>
+    <div class="panel tool"><h3>pass@k versus pass&#7503; (L17)</h3>
+      <div class="fields"><label for="pkp">Single-run success p<input id="pkp" type="number" value="0.7" step="0.05" min="0" max="1"></label><label for="pkk">k<input id="pkk" type="number" value="3" step="1" min="1"></label></div>
+      <div class="res" id="rpk"></div><p class="why">pass@k = 1 &minus; (1 &minus; p)&#7503; (any of k); pass&#7503; = p&#7503; (all k).</p></div>
   </div>
 </section>
 
@@ -264,10 +314,13 @@ html{scroll-behavior:smooth}
     <div class="thread"><div class="chain">neuron &rarr; hidden layer &rarr; CNN &rarr; Transformer</div><h3>One ingredient list</h3><p>Weighted sums, a non-linearity, softmax with cross-entropy and backpropagation. A CNN shares weights across positions; a Transformer computes its mixing weights from the data.</p></div>
     <div class="thread"><div class="chain">chain rule &rarr; backpropagation &rarr; vanishing gradients &rarr; residuals</div><h3>Keeping the gradient alive</h3><p>Each layer multiplies the error by a weight and a slope. ReLU (slope 1), ResNet skips and the Add &amp; Norm of every Transformer block keep it from shrinking to nothing.</p></div>
     <div class="thread"><div class="chain">PCA &rarr; linear autoencoder &rarr; anomaly score</div><h3>Reconstruction error</h3><p>Data that the main structure cannot reconstruct are, by definition, unusual: the basis of Lecture 5.</p></div>
+    <div class="thread"><div class="chain">MDP &rarr; Q-learning &rarr; LLM agent loop</div><h3>An agent is an MDP without a trained policy</h3><p>State, action, observation and policy are those of Lecture 10; the policy is a prompted language model, so constraints live in code and reliability is measured as p&#8319; and pass&#7503;.</p></div>
+    <div class="thread"><div class="chain">&epsilon;-greedy &rarr; UCT &rarr; AlphaGo &rarr; LATS</div><h3>Exploration made principled</h3><p>UCT adds a bonus that shrinks with visits; AlphaGo used it over board positions, LATS over agent trajectories.</p></div>
+    <div class="thread"><div class="chain">attention &rarr; dense retrieval &rarr; RAG</div><h3>Retrieval is attention over a library</h3><p>Score every chunk against the query, keep the top k: a hard attention over external memory that extends the context window to the whole library.</p></div>
   </div>
 </section>
 
-<footer>AK DHAMIJA, Researcher &amp; Instructor, AI &amp; Machine Learning &middot; Unit 4: Simulation Strategies in Warfare &middot; Lecture 13 revision</footer>
+<footer>AK DHAMIJA, Researcher &amp; Instructor, AI &amp; Machine Learning &middot; Unit 4: Simulation Strategies in Warfare &middot; Lecture 21 revision</footer>
 </div>
 
 <script>
@@ -297,6 +350,16 @@ html{scroll-behavior:smooth}
     const x1=v('r1'),P1=v('v1'),x2=v('r2'),P2=v('v2'),P=1/(1/P1+1/P2),x=P*(x1/P1+x2/P2);
     $('o2a').textContent=f(x,2)+' km';$('o2b').textContent=f(P,2)+' km²  (σ = '+f(Math.sqrt(P),2)+' km)';$('o2c').textContent=pct((1/P1)/(1/P1+1/P2));
   }
+  function step4b(){
+    const lib=v('xlib'),tok=v('xtok'),c=v('xc'),o=Math.min(v('xo'),c-1),N=tok<=c?1:Math.ceil((tok-o)/(c-o)),tot=N*lib,mb=tot*768*4/1e6;
+    $('o4a').textContent=N+' · '+tot.toLocaleString('en-GB');$('o4b').textContent=mb>=1000?f(mb/1000,2)+' GB':f(mb,1)+' MB';
+    const n=Math.max(1,Math.round(v('xn'))),p=Math.min(1,Math.max(0,v('xp'))),g=Math.min(1,Math.max(0,v('xg'))),k=Math.max(1,Math.round(v('xk'))),q=1-p,r=q*g;
+    let sc=0,sx=0;for(let j=0;j<k;j++){const w=Math.pow(r,j);sc+=w*p;sx+=w*q*(1-g);}const se=Math.pow(r,k);
+    let clean=Math.pow(sc,n),alive=1,esc=0;for(let i=0;i<n;i++){esc+=alive*se;alive*=(sc+sx);}const sil=Math.max(0,1-clean-esc),day=v('xday');
+    $('o4c').textContent=pct(clean);$('o4d').textContent=pct(sil)+' · '+pct(esc)+'  ('+f(sil*day,1)+' silent per day)';
+    const dem=day*v('xs')*v('xm')/60,H=Math.max(0.1,v('xh')),rho=dem/H;$('o4e').textContent=f(rho,2)+'  ('+f(dem,2)+' h of '+f(H,1)+' h)';
+    $('n4').textContent=(rho>=1?'The reviewer is over capacity: the backlog grows and reviews get rushed. Lower the sample, shorten reviews or add a reviewer. ':rho>0.85?'Close to capacity: busy days will create long waits. ':'')+'Silent errors look correct, which is why a human samples outputs; gates catch the rest. Agents may draft from this picture (autonomy level 3); issuing orders stays with the commander.';
+  }
   function step3(){const a=v('cfp'),b=v('cfn');$('o3a').textContent=pct(a/(a+b));}
   function bench(){
     const s=v('bsens'),c=v('bspec'),p=v('bprev'),ppv=s*p/(s*p+(1-c)*(1-p));$('rb').innerHTML='precision = <b>'+pct(ppv)+'</b>';
@@ -314,9 +377,15 @@ html{scroll-behavior:smooth}
     const cn_=v('cvn'),ck=v('cvk'),cp=v('cvp'),cs=Math.max(1,v('cvs')),ci=v('cvi'),co=v('cvo'),no=Math.floor((cn_+2*cp-ck)/cs)+1;$('rcv').innerHTML=no>0?'output <b>'+no+' × '+no+' × '+co+'</b> · parameters <b>'+((ck*ck*ci+1)*co).toLocaleString('en-GB')+'</b>':'kernel does not fit';
     const atS=[v('at1'),v('at2'),v('at3')],dk=Math.max(1,v('atd')),ss=atS.map(x=>x/Math.sqrt(dk)),mx=Math.max(...ss),ex=ss.map(x=>Math.exp(x-mx)),se=ex.reduce((a,b)=>a+b,0);$('rat').innerHTML='scaled ('+ss.map(x=>f(x,3)).join(', ')+') · weights <b>('+ex.map(x=>f(x/se,3)).join(', ')+')</b>';
     const pp=v('pep'),pi=Math.max(0,Math.round(v('pei'))),pd=Math.max(2,v('ped')),om=Math.pow(10000,-2*pi/pd);$('rpe').innerHTML='ω = '+(om>=0.001?f(om,4):om.toExponential(2))+' · PE = (<b>'+f(Math.sin(pp*om),4)+'</b>, <b>'+f(Math.cos(pp*om),4)+'</b>)';}
+    {const z=[v('ts1'),v('ts2'),v('ts3'),v('ts4')],T=Math.max(0.05,v('tsT')),zz=z.map(x=>x/T),mx=Math.max(...zz),ex=zz.map(x=>Math.exp(x-mx)),sm=ex.reduce((a,b)=>a+b,0);$('rts').innerHTML='P = <b>('+ex.map(x=>f(x/sm,3)).join(', ')+')</b>';
+    const k1=Math.max(1,v('rfk')),a1=Math.max(1,v('rf1')),a2=Math.max(1,v('rf2'));$('rrf').innerHTML='1/'+(k1+a1)+' + 1/'+(k1+a2)+' = <b>'+f(1/(k1+a1)+1/(k1+a2),5)+'</b>';
+    const cp=Math.min(1,Math.max(0,v('cp'))),cn=Math.max(1,Math.round(v('cn'))),ck=Math.max(1,Math.round(v('ck')));$('rcr').innerHTML='no gates <b>'+f(Math.pow(cp,cn),4)+'</b> · gated, '+ck+' attempts <b>'+f(Math.pow(1-Math.pow(1-cp,ck),cn),4)+'</b>';
+    const B=v('ab'),D=v('ad'),an=Math.max(1,Math.round(v('an'))),tk=an*B+D*an*(an+1)/2,t2=2*an*B+D*2*an*(2*an+1)/2;$('rag').innerHTML='<b>'+Math.round(tk).toLocaleString('en-GB')+'</b> tokens · doubling the steps: '+f(t2/tk,2)+'×';
+    const uw=v('uw'),unj=Math.max(1,v('unj')),un=Math.max(1,v('un')),uc=v('uc'),m=uw/unj,bo=uc*Math.sqrt(Math.log(un)/unj);$('ruc').innerHTML='mean '+f(m,3)+' + bonus '+f(bo,3)+' = <b>'+f(m+bo,3)+'</b>';
+    const pp=Math.min(1,Math.max(0,v('pkp'))),kk2=Math.max(1,Math.round(v('pkk')));$('rpk').innerHTML='pass@'+kk2+' <b>'+f(1-Math.pow(1-pp,kk2),3)+'</b> · pass^'+kk2+' <b>'+f(Math.pow(pp,kk2),3)+'</b>';}
   }
   function phi(x){const t=1/(1+0.2316419*x),d=0.3989423*Math.exp(-x*x/2);return 1-d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));}
-  function all(){step1();step1b();step2();step3();bench();}
+  function all(){step1();step1b();step2();step3();step4b();bench();}
   document.querySelectorAll('input[type=number]').forEach(i=>{if(!i.closest('.score'))i.addEventListener('input',all)});
 
   const Q=[
@@ -331,6 +400,10 @@ html{scroll-behavior:smooth}
    [4,'A 64 × 64 × 32 feature map meets 64 filters of 3 × 3 with “same” padding and stride 1, then 2 × 2 max pooling. Give each output shape and parameter count.','Convolution: 64 × 64 × 64 with (9 × 32 + 1) × 64 = 18,496 parameters. Pooling: 32 × 32 × 64 with no parameters.'],
    [4,'One query has dot products (0, 4, 2) with three keys and d_k = 2. Compute the attention weights and say why the scores are divided by √d_k.','Scaled scores (0, 2.828, 1.414); exponentials (1, 16.92, 4.11), sum 22.03; weights (0.045, 0.768, 0.187). Dot products grow like √d_k; without scaling softmax saturates and its gradient vanishes.'],
    [8,'Propose, with justification, a method for each: (a) grouping 50,000 unlabelled intercepts; (b) predicting fuel use per sortie with intervals; (c) a drone that must hold position in gusts; (d) flagging unusual logins.','(a) Embedded or engineered features, then HDBSCAN or a GMM, validated by stability and analyst review. (b) Gradient boosting or regularised regression with quantile or conformal intervals, evaluated on later sorties. (c) SAC or PPO with domain randomisation inside runtime assurance, or a classical controller with learned gain scheduling. (d) Per-user and peer-group baselines with an Isolation Forest or autoencoder, thresholds set by the analysts\' alert budget.']
+,
+   [4,'One chunk ranks 2nd by BM25 and 5th by vector search; another ranks 4th and 1st. Which comes first after reciprocal rank fusion with k = 60?','First: 1/62 + 1/65 = 0.03151. Second: 1/64 + 1/61 = 0.03202. The second chunk ranks first: top of one list and fourth of the other beats second and fifth.'],
+   [4,'A four-step report workflow has per-step success 0.96. Give its end-to-end success, and the success with perfect gates and two attempts per step.','0.96⁴ = 0.849. With perfect gates and two attempts: (1 − 0.04²)⁴ = 0.9984⁴ = 0.994.'],
+   [4,'An agent\'s fixed prompt is 2,000 tokens and each step adds 400. How many input tokens do 8 steps send? If single-run success is 0.8, give pass@3 and pass³ and say which matters to an operator.','8 × 2,000 + 400 × 36 = 30,400 tokens. pass@3 = 1 − 0.2³ = 0.992; pass³ = 0.8³ = 0.512. An operator gets one try per request, so single-run success and pass^k describe the service; pass@k assumes a checker picks the best of k.']
   ];
   const KEY='u4rev-marks';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
   const list=$('examlist');
