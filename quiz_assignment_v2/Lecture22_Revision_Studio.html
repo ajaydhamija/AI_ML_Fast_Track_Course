@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one scrolling study sheet; sticky section index; worksheet-style panels with live calculators. Course palette: navy + Lecture 21 plum. */
+/* Layout: one scrolling study sheet; sticky section index; worksheet-style panels with live calculators. Course palette: navy + Lecture 22 plum. */
 :root{
   --bg:#F5F7FA; --surface:#FFFFFF; --fg:#16243A; --muted:#5B6B7F; --line:#D6DEE8;
   --navy:#1B3A5E; --accent:#5E1F6A; --accent-soft:#F1E8F4; --good:#1E7A45; --good-soft:#E4F3EA; --warn:#A6620C; --warn-soft:#FBF0DD;
@@ -90,7 +90,7 @@ html{scroll-behavior:smooth}
 </head><body>
 <div class="wrap">
 <header class="top">
-  <div class="eyebrow">Unit 4 &middot; AI &amp; Machine Learning in Warfare &middot; Lecture 21</div>
+  <div class="eyebrow">Unit 4 &middot; AI &amp; Machine Learning in Warfare &middot; Lecture 22</div>
   <h1>Revision Studio</h1>
   <p class="lede">Work the air-defence case with live numbers, now with a CNN imagery check and a report-processing workflow, sit Practice Exam II and mark yourself, check any formula on the bench, and review how the methods connect. Change any input; every result updates at once.</p>
   <p class="lede" style="font-size:13.5px">AK DHAMIJA, Researcher &amp; Instructor, AI &amp; Machine Learning &middot; <a href="mailto:dhamija.ak@gmail.com" style="color:inherit">dhamija.ak@gmail.com</a> &middot; <a href="tel:+919811453163" style="color:inherit">9811453163</a></p>
@@ -102,7 +102,7 @@ html{scroll-behavior:smooth}
 
 <section id="case">
   <h2><span class="tag">Part 1</span>One air-defence sector, end to end</h2>
-  <p class="intro">The numbers start at the values used in the Lecture 21 reference text. Change them to see how base rates, sensor quality and costs move each decision.</p>
+  <p class="intro">The numbers start at the values used in the Lecture 22 reference text. Change them to see how base rates, sensor quality and costs move each decision.</p>
   <div class="steps">
     <div class="panel step">
       <div>
@@ -273,10 +273,10 @@ html{scroll-behavior:smooth}
     <div class="panel tool"><h3>PPO clipped term (L11)</h3>
       <div class="fields"><label for="pr">Ratio r<input id="pr" type="number" value="0.7" step="0.05" min="0"></label><label for="pa">Advantage A<input id="pa" type="number" value="-3" step="0.5"></label><label for="pe">&epsilon;<input id="pe" type="number" value="0.2" step="0.05" min="0"></label></div>
       <div class="res" id="rp"></div><p class="why">min(rA, clip(r, 1&minus;&epsilon;, 1+&epsilon;)&middot;A).</p></div>
-    <div class="panel tool"><h3>Is the difference real? (L12&ndash;L22)</h3>
+    <div class="panel tool"><h3>Is the difference real? (L12&ndash;L23)</h3>
       <div class="fields"><label for="zp1">Rate A<input id="zp1" type="number" value="0.84" step="0.01" min="0" max="1"></label><label for="zp2">Rate B<input id="zp2" type="number" value="0.80" step="0.01" min="0" max="1"></label><label for="zn">n per side<input id="zn" type="number" value="100" step="10" min="2"></label></div>
       <div class="res" id="rz"></div><p class="why">Two-proportion z-test with unpooled standard error.</p></div>
-    <div class="panel tool"><h3>Wilson interval (L22)</h3>
+    <div class="panel tool"><h3>Wilson interval (L23)</h3>
       <div class="fields"><label for="wk">Successes k<input id="wk" type="number" value="18" step="1" min="0"></label><label for="wn">Trials n<input id="wn" type="number" value="20" step="1" min="1"></label></div>
       <div class="res" id="rw"></div><p class="why">Honest 95% interval for small counts; never exceeds 0&ndash;1.</p></div>
     <div class="panel tool"><h3>Temperature softmax (L13&ndash;L14)</h3>
@@ -320,7 +320,7 @@ html{scroll-behavior:smooth}
   </div>
 </section>
 
-<footer>AK DHAMIJA, Researcher &amp; Instructor, AI &amp; Machine Learning &middot; Unit 4: Simulation Strategies in Warfare &middot; Lecture 21 revision</footer>
+<footer>AK DHAMIJA, Researcher &amp; Instructor, AI &amp; Machine Learning &middot; Unit 4: Simulation Strategies in Warfare &middot; Lecture 22 revision</footer>
 </div>
 
 <script>
